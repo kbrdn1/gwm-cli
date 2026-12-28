@@ -51,6 +51,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Docs
 
+- **The agent skill carries herdr through its body** and fits its
+  `description:` in the 1024 characters the skill tooling reads. herdr now
+  sits beside tmux and zellij in the intro, the subcommand list, the "when to
+  use" bullets, the prerequisites, the hand-off recipe, the layout and the
+  comparison row; the agents bullet lists `o`; and the description, which was
+  1242 characters, is 945 with every trigger kept
+  ([#702](https://github.com/kbrdn1/gwm-cli/issues/702)).
 - The doc captures are regenerated at 1.11.1, so the TUI captures paint the
   version the manifest declares and the `docs_assets_tests` guard on
   `captured-version.txt` passes again. `github-linking.png` is the exception:

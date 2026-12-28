@@ -1,12 +1,12 @@
 ---
 name: gwm
-description: Manage git worktrees across any repository with the `gwm` Rust binary (CLI + ratatui TUI). Use when the user asks to create / list / remove / bootstrap / switch / link worktrees, run a command across worktrees (`gwm exec`) or reclaim build artifacts (`gwm clean`), materialise a PR into a worktree (`gwm review`), drive a multi-repo workspace (`--workspace`), run the JSON daemon / statusline (`gwm daemon`, `gwm statusline`), list or pin AI-agent sessions per worktree (`gwm agents`, Claude Code / Codex / opencode / Mistral Vibe detection), seed config from a preset (`gwm init --preset`), diagnose with `gwm doctor`, drive tmux/zellij/herdr, or wire `gcd` via `gwm shell-init`. Also covers multi-forge (#419): GitHub via `gh` **or** GitLab via `glab`, the `forge` / `[forge_hosts]` keys, and `gwm trust add`. Triggers on `gwm`, `gwq`, `git worktree`, `.gwm.toml`, `forge`, `forge_hosts`, `glab`, `gwm trust add`, GitLab MR, `gwm create`, `gwm list`, `gwm exec`, `gwm clean`, `gwm review`, `gwm daemon`, `gwm statusline`, `gwm agents`, `gwm note`, `gwm bootstrap`, `gwm doctor`, `gwm switch`, `gwm tmux`, `gwm zellij`, `gwm herdr`, `gwm link`, `gwm status`, `gwm shell-init`, `gcd`, `feat/#`, `fix/#`, GitHub issue/PR linking on a worktree.
+description: Manage git worktrees with the `gwm` Rust binary (CLI + ratatui TUI): create, list, remove, bootstrap, switch and link worktrees, run a command across them (`gwm exec`) or reclaim build artifacts (`gwm clean`), check out a PR (`gwm review`), a multi-repo `--workspace`, the JSON daemon and statusline, AI-agent sessions per worktree (Claude Code, Codex, opencode, Mistral Vibe), presets (`gwm init --preset`), tmux / zellij / herdr hand-off, `gcd` via `gwm shell-init`, and GitHub (`gh`) or GitLab (`glab`) linking. Triggers on `gwm`, `gwq`, `git worktree`, `.gwm.toml`, `forge`, `forge_hosts`, `glab`, `gwm trust add`, GitLab MR, `gwm create`, `gwm list`, `gwm exec`, `gwm clean`, `gwm review`, `gwm daemon`, `gwm statusline`, `gwm agents`, `gwm note`, `gwm bootstrap`, `gwm doctor`, `gwm switch`, `gwm tmux`, `gwm zellij`, `gwm herdr`, `gwm link`, `gwm status`, `gwm shell-init`, `gcd`, `feat/#`, `fix/#`, GitHub issue/PR linking on a worktree.
 allowed-tools: Bash, Read, Edit, Write
 ---
 
 # gwm: git worktree manager (Rust CLI + TUI)
 
-Single-binary Rust tool that manages git worktrees with `libgit2`, a ratatui TUI, a declarative per-repo bootstrap (`.gwm.toml`), GitHub issue/PR linking, multiplexer hand-off (tmux / zellij), and a doctor command. Replaces project-specific bash wrappers with one portable binary that works in any git repo.
+Single-binary Rust tool that manages git worktrees with `libgit2`, a ratatui TUI, a declarative per-repo bootstrap (`.gwm.toml`), GitHub issue/PR linking, multiplexer hand-off (tmux / zellij / herdr), and a doctor command. Replaces project-specific bash wrappers with one portable binary that works in any git repo.
 
 Source: https://github.com/kbrdn1/gwm-cli, latest stable **`1.11.1`** (machine contracts frozen since 1.0.0, MSRV 1.95).
 
@@ -30,11 +30,11 @@ Shipped since 1.0.0: the **mouse** (#624), **foldable repo groups** in workspace
 
 ## When to use this skill
 
-- User runs or asks about any `gwm <subcommand>`: `init` (incl. `--preset`), `list` (incl. `--format json`), `create`, `remove`, `path` / `cd`, `bootstrap`, `sync`, `prune`, `doctor`, `types`, `completions`, `shell-init`, `switch` (alias `s`), `tmux`, `zellij`, `link`, `unlink`, `open`, `status`, `exec`, `clean`, `review`, `daemon`, `statusline`, `agents`, `new`, `pr`, `config`, `history`, `undo`, `trust`, `labels`, `milestones`, `hooks`, `commit-prefix`, `aliases`, `theme`, `tui keys`. `trust` takes `add | list | revoke | show`.
+- User runs or asks about any `gwm <subcommand>`: `init` (incl. `--preset`), `list` (incl. `--format json`), `create`, `remove`, `path` / `cd`, `bootstrap`, `sync`, `prune`, `doctor`, `types`, `completions`, `shell-init`, `switch` (alias `s`), `tmux`, `zellij`, `herdr`, `link`, `unlink`, `open`, `status`, `exec`, `clean`, `review`, `daemon`, `statusline`, `agents`, `new`, `pr`, `config`, `history`, `undo`, `trust`, `labels`, `milestones`, `hooks`, `commit-prefix`, `aliases`, `theme`, `tui keys`. `trust` takes `add | list | revoke | show`.
 - User wants to **fan a command out across worktrees** (`gwm exec -- <cmd>`) or **reclaim build artifacts** (`gwm clean`).
 - User wants to **materialise a GitHub PR into a worktree** to review/test it (`gwm review <PR#>`, cross-fork, safe-by-default).
 - User wants a **multi-repo workspace** (`gwm --workspace <dir>`), the **JSON API / daemon** (`--format=json`, `gwm daemon`, `gwm statusline` for shell prompts), or **stack presets** (`gwm init --preset laravel|node|rust|go|python-uv|generic`).
-- User asks **which AI agents are working where**: `gwm agents` (per-worktree sessions + an `unmatched` section), `gwm agents attach <wt> <id>` / `detach <wt> [<id>]` (multi-pins), the TUI `a` overlay (select `j`/`k`, pin `a`, unpin `d`, attach-by-id `i`), the pinned-only `Agents` sidebar pane, or the `GWM_AGENTS_HOME` test seam.
+- User asks **which AI agents are working where**: `gwm agents` (per-worktree sessions + an `unmatched` section), `gwm agents attach <wt> <id>` / `detach <wt> [<id>]` (multi-pins), the TUI `a` overlay (select `j`/`k`, pin `a`, unpin `d`, attach-by-id `i`, resume the session in a mux pane `o`), the pinned-only `Agents` sidebar pane, or the `GWM_AGENTS_HOME` test seam.
 - User opens the TUI by running `gwm` alone in a repo, or the picker via `gwm switch` / `gwm s`.
 - User wants to **delete several worktrees at once**: `Space` to mark rows in the TUI then `d` (#484), or `gwm remove a b c` from the shell.
 - User wants to **write down where they were** on a worktree: `N` in the TUI opens its note in an editable modal (#515), `gwm note show` reads it back, `gwm doctor` reports the ones whose branch is gone.
@@ -46,7 +46,7 @@ Shipped since 1.0.0: the **mouse** (#624), **foldable repo groups** in workspace
 - User asks about the branch convention `<type>/#<issue>-<desc>` or its overrides.
 - User wants to link a worktree to a GitHub issue / PR, refresh GitHub status from inside the TUI, or run `gwm doctor` to validate setup before pushing.
 - User mentions `gcd <pattern>` (shell wrapper from `gwm shell-init <shell>`).
-- User wants tmux / zellij hand-off (`gwm tmux <pat>`, `gwm zellij <pat>` with optional `--split`).
+- User wants tmux / zellij / herdr hand-off (`gwm tmux <pat>`, `gwm zellij <pat>`, `gwm herdr <pat>` with optional `--split`).
 - User wants to configure the TUI `l` (git_tui) / `R` (review) launchers, the `o` (open dispatch: shell/editor/finder), or `y` (yank path to clipboard) keys.
 - User asks about the `branch.<n>.gwm-base` key (review base-resolution anchor) or any of the `lumen` / `claude` / `codex` / `aider` / `gh` review presets.
 
@@ -60,6 +60,7 @@ command -v gh            # OPTIONAL — the GitHub backend: live `gwm status`, T
 command -v glab          # OPTIONAL — the GitLab backend (forge = "gitlab"); $GWM_GLAB overrides it
 command -v tmux          # OPTIONAL — needed by `gwm tmux`
 command -v zellij        # OPTIONAL — needed by `gwm zellij` (≥ 0.40 for `--cwd` on new-tab)
+command -v herdr         # OPTIONAL — needed by `gwm herdr` (run from a herdr pane, `$HERDR_ENV` set)
 command -v lazygit       # OPTIONAL — default `[git_tui]` binary backing the TUI `l` key
 command -v lumen         # OPTIONAL — `[review] tool = "lumen"` preset (default review tool)
 command -v claude        # OPTIONAL — `[review] tool = "claude"` preset
@@ -784,7 +785,7 @@ gcd cool-thing
 gcd            # opens the picker; cd into the chosen worktree on Enter
 ```
 
-### Hand-off into tmux / zellij
+### Hand-off into tmux / zellij / herdr
 
 ```bash
 # Inside tmux:
@@ -794,6 +795,10 @@ gwm tmux api-rewrite --split      # …or split the current pane
 # Inside zellij (>= 0.40):
 gwm zellij api-rewrite            # new tab
 gwm zellij api-rewrite --split    # …or new pane in current tab
+
+# Inside herdr ($HERDR_ENV set):
+gwm herdr api-rewrite             # new tab
+gwm herdr api-rewrite --split --direction right   # …or a new pane to the right
 ```
 
 ### Link a worktree to a GitHub issue / PR
@@ -856,7 +861,7 @@ src/
 ├── gitlab.rs            # GitLab backend (`glab`) — parsers and argv builders (#419)
 ├── issue_templates.rs / pr_templates.rs / templating.rs   # gwm new / gwm pr
 ├── labels.rs / milestones.rs / gitmoji.rs / aliases.rs    # declarative GitHub sets, commit-prefix, CLI aliases
-├── launcher.rs / multiplexer.rs   # [git_tui]/[review] launcher pipeline · tmux/zellij hand-off
+├── launcher.rs / multiplexer.rs   # [git_tui]/[review] launcher pipeline · tmux/zellij/herdr hand-off
 ├── daemon.rs / json_api.rs        # JSON-RPC 2.0 daemon + `--format=json` DTOs/schemas (#38)
 ├── statusline.rs        # `gwm statusline` prompt one-liner off the daemon (#309)
 ├── agent_sessions.rs    # AI-agent session detection — 4 artefact backends + pins overlay (#408)
@@ -888,7 +893,7 @@ Tests under `tests/` mirror this layout: 85 integration test files, one (or more
 | portability across repos    | per-project script    | one binary + per-repo config                             |
 | TUI                         | linear bash menu      | full ratatui screen + filter + GitHub panel              |
 | picker                      | none                  | `gwm switch` / `gcd` shell wrapper                       |
-| multiplexer hand-off        | none                  | `gwm tmux` / `gwm zellij` (window/tab/split)             |
+| multiplexer hand-off        | none                  | `gwm tmux` / `gwm zellij` / `gwm herdr` (window/tab/split) |
 | GitHub linking              | none                  | issue / PR per-branch git config + `gh` live status      |
 | diagnostics                 | none                  | `gwm doctor` (exit 0/1/2, CI-ready)                      |
 | anti-RDS guard              | hardcoded `grep`      | configurable regex deny-list                             |
